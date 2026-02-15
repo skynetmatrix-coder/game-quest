@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aprende programación jugando una aventura interactiva">
+    <meta name="theme-color" content="#667eea">
+    <title>Code Quest: La Aventura del Programador</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Code Quest">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Iconos -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .story-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+            overflow-x: auto;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .code-keyword { color: #569cd6; }
+        .code-string { color: #ce9178; }
+        .code-number { color: #b5cea8; }
+        .code-comment { color: #6a9955; }
+        .code-function { color: #dcdcaa; }
+
+        .challenge {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .challenge h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            animation: pulse 0.5s ease;
+        }
+
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .feedback.success {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .feedback.error {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .continue-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .concept-badge {
+            display: inline-block;
+            background: #ede9fe;
+            color: #6b21a8;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+
+        .victory {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .victory h2 {
+            color: #10b981;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .trophy {
+            font-size: 5em;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🎮 Code Quest</h1>
+            <p>La Aventura del Programador</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <span>📊</span>
+                    <span>Nivel: <strong id="level">1</strong></span>
+                </div>
+                <div class="stat">
+                    <span>⭐</span>
+                    <span>Puntos: <strong id="score">0</strong></span>
+                </div>
+                <div class="stat">
+                    <span>🎯</span>
+                    <span>Conceptos: <strong id="concepts">0/5</strong></span>
+                </div>
+            </div>
+        </div>
+        <div class="content" id="game-content">
+            <!-- El contenido del juego se cargará aquí -->
+        </div>
+    </div>
+
+    <script>
+        const gameState = {
+            level: 0,
+            score: 0,
+            conceptsLearned: new Set(),
+            currentChallenge: null
+        };
+
+        const challenges = [
+            {
+                id: 1,
+                concept: "Variables",
+                story: `Acabas de llegar a Codelandia, un mundo donde todo funciona con código. Tu primera misión es ayudar al panadero local, Don Código, quien está confundido porque no puede recordar cuántos panes hornea cada día.
+
+"¡Necesito una forma de guardar esta información!" dice frustrado.
+
+Tú recuerdas algo importante: en programación, podemos usar <strong>variables</strong> para almacenar información. Una variable es como una caja con una etiqueta donde guardamos datos.`,
+                codeExample: `<span class="code-comment">// Una variable es un contenedor con nombre</span>
+<span class="code-keyword">let</span> panesDelDia = <span class="code-number">50</span>;
+<span class="code-keyword">let</span> nombrePanadero = <span class="code-string">"Don Código"</span>;
+
+<span class="code-comment">// Podemos cambiar el valor más tarde</span>
+panesDelDia = <span class="code-number">75</span>;`,
+                challengeText: "Don Código quiere saber cuántos panes le quedan si hornea 50 y vende 23. ¿Qué variable sería correcta?",
+                options: [
+                    { text: "let panesRestantes = 50 - 23;", correct: true, explanation: "¡Exacto! Usamos una variable para almacenar el resultado de la operación. Las variables pueden guardar resultados de cálculos." },
+                    { text: "let panes = 50; let vendidos = 23;", correct: false, explanation: "Esto crea las variables, pero no calcula los panes restantes. Necesitamos hacer la resta." },
+                    { text: "panesRestantes = 27", correct: false, explanation: "Aunque 27 es correcto, necesitamos usar 'let' para declarar una nueva variable." }
+                ]
+            },
+            {
+                id: 2,
+                concept: "Condicionales",
+                story: `Don Código está impresionado con tu ayuda. Ahora enfrenta otro problema: necesita decidir si debe hacer más pan dependiendo de cuántos le quedan.
+
+"Si tengo menos de 10 panes, debo hornear más. Pero si tengo suficientes, puedo descansar," explica.
+
+Aquí necesitas <strong>condicionales</strong>. Son como decisiones que toma el programa: "SI esto es verdad, HAZ aquello".`,
+                codeExample: `<span class="code-keyword">let</span> panesRestantes = <span class="code-number">8</span>;
+
+<span class="code-keyword">if</span> (panesRestantes < <span class="code-number">10</span>) {
+    <span class="code-function">console.log</span>(<span class="code-string">"¡Necesito hornear más pan!"</span>);
+} <span class="code-keyword">else</span> {
+    <span class="code-function">console.log</span>(<span class="code-string">"Tengo suficiente pan"</span>);
+}`,
+                challengeText: "El horno de Don Código solo funciona si la temperatura es mayor a 180°C y menor a 250°C. ¿Qué código es correcto?",
+                options: [
+                    { text: "if (temperatura > 180 && temperatura < 250)", correct: true, explanation: "¡Perfecto! El operador && (AND) verifica que ambas condiciones sean verdaderas al mismo tiempo." },
+                    { text: "if (temperatura > 180 || temperatura < 250)", correct: false, explanation: "El operador || (OR) verificaría si al menos una es verdadera. Esto aceptaría temperaturas muy altas o muy bajas." },
+                    { text: "if (temperatura = 180)", correct: false, explanation: "El símbolo = asigna un valor. Para comparar necesitamos == o === (mejor). Y nos falta verificar el límite superior." }
+                ]
+            },
+            {
+                id: 3,
+                concept: "Bucles",
+                story: `La panadería está creciendo. Don Código necesita etiquetar 100 cajas de pan, pero hacerlo una por una en el código sería agotador.
+
+"¿Existe una forma de repetir una acción automáticamente?" pregunta.
+
+¡Claro que sí! Los <strong>bucles</strong> nos permiten repetir código múltiples veces sin tener que escribirlo una y otra vez.`,
+                codeExample: `<span class="code-comment">// Bucle for: repite un número específico de veces</span>
+<span class="code-keyword">for</span> (<span class="code-keyword">let</span> i = <span class="code-number">1</span>; i <= <span class="code-number">100</span>; i++) {
+    <span class="code-function">console.log</span>(<span class="code-string">"Caja número: "</span> + i);
+}
+
+<span class="code-comment">// Bucle while: repite mientras una condición sea verdad</span>
+<span class="code-keyword">let</span> cajasEtiquetadas = <span class="code-number">0</span>;
+<span class="code-keyword">while</span> (cajasEtiquetadas < <span class="code-number">100</span>) {
+    cajasEtiquetadas++;
+}`,
+                challengeText: "Don Código quiere hornear tandas de pan hasta que tenga 200 panes en total. Cada tanda produce 25 panes. ¿Qué bucle es mejor?",
+                options: [
+                    { text: "while (panesTotal < 200) { panesTotal += 25; }", correct: true, explanation: "¡Excelente! Un bucle while es perfecto cuando no sabemos exactamente cuántas veces repetir, solo la condición que debe cumplirse." },
+                    { text: "for (let i = 0; i < 200; i++) { panesTotal++; }", correct: false, explanation: "Este bucle repetiría 200 veces sumando de 1 en 1, pero cada tanda produce 25 panes, no 1." },
+                    { text: "if (panesTotal < 200) { panesTotal += 25; }", correct: false, explanation: "Un 'if' solo ejecuta una vez. No es un bucle, así que solo hornearía una tanda." }
+                ]
+            },
+            {
+                id: 4,
+                concept: "Funciones",
+                story: `La panadería es ahora muy exitosa. Don Código repite constantemente el mismo proceso: calcular el precio total del pan según la cantidad y tipo.
+
+"Escribo el mismo código una y otra vez para diferentes clientes. ¡Debe haber algo mejor!" suspira.
+
+Las <strong>funciones</strong> son como recetas reutilizables. Defines el proceso una vez y luego lo puedes usar las veces que quieras.`,
+                codeExample: `<span class="code-comment">// Definimos una función</span>
+<span class="code-keyword">function</span> <span class="code-function">calcularPrecio</span>(cantidad, precioPorUnidad) {
+    <span class="code-keyword">let</span> total = cantidad * precioPorUnidad;
+    <span class="code-keyword">return</span> total;
+}
+
+<span class="code-comment">// Ahora la usamos cuantas veces queramos</span>
+<span class="code-keyword">let</span> precio1 = <span class="code-function">calcularPrecio</span>(<span class="code-number">5</span>, <span class="code-number">2</span>); <span class="code-comment">// 10</span>
+<span class="code-keyword">let</span> precio2 = <span class="code-function">calcularPrecio</span>(<span class="code-number">10</span>, <span class="code-number">3</span>); <span class="code-comment">// 30</span>`,
+                challengeText: "Don Código quiere una función que aplique un 10% de descuento si compran más de 20 panes. ¿Cuál es la mejor estructura?",
+                options: [
+                    { text: "function calcularConDescuento(cantidad, precio) { if (cantidad > 20) return cantidad * precio * 0.9; return cantidad * precio; }", correct: true, explanation: "¡Perfecto! Esta función tiene parámetros de entrada, toma una decisión con un condicional, y devuelve el resultado. ¡Combinas varios conceptos!" },
+                    { text: "let descuento = cantidad * precio * 0.9;", correct: false, explanation: "Esto es solo una operación, no una función reutilizable. Además no verifica si la cantidad es mayor a 20." },
+                    { text: "function descuento() { return 0.9; }", correct: false, explanation: "Esta función solo devuelve un valor fijo. No recibe parámetros ni calcula el precio con descuento." }
+                ]
+            },
+            {
+                id: 5,
+                concept: "Depuración",
+                story: `¡Un desastre! El sistema de inventario de Don Código tiene un error (bug) y muestra números incorrectos. Los clientes se quejan y la panadería está en caos.
+
+"¡El código no funciona, pero no sé dónde está el problema!" dice Don Código desesperado.
+
+Aquí necesitas <strong>depuración</strong> (debugging): el arte de encontrar y corregir errores en el código. Todo programador debe ser un detective.`,
+                codeExample: `<span class="code-comment">// Código con un bug</span>
+<span class="code-keyword">function</span> <span class="code-function">calcularInventario</span>(inicial, vendidos, nuevos) {
+    <span class="code-keyword">let</span> restante = inicial - vendidos + nuevos;
+    <span class="code-function">console.log</span>(<span class="code-string">"Revisando: inicial="</span> + inicial);
+    <span class="code-function">console.log</span>(<span class="code-string">"Restante calculado: "</span> + restante);
+    <span class="code-keyword">return</span> restante;
+}
+
+<span class="code-comment">// console.log nos ayuda a ver qué está pasando</span>`,
+                challengeText: "Don Código tiene este código: <code>let total = 50 + '10';</code> pero obtiene '5010' en lugar de 60. ¿Cuál es el problema y la solución?",
+                options: [
+                    { text: "El '10' es texto (string), no número. Solución: let total = 50 + Number('10');", correct: true, explanation: "¡Excelente detective! Cuando sumas un número y un texto, JavaScript los une como texto. Debemos convertir '10' a número con Number() o parseInt()." },
+                    { text: "El operador + está mal. Solución: let total = 50 * '10';", correct: false, explanation: "El operador + está bien. El problema es que '10' es texto. Cambiarlo a * no soluciona el verdadero error." },
+                    { text: "Faltan paréntesis. Solución: let total = (50) + ('10');", correct: false, explanation: "Los paréntesis no cambian nada aquí. El problema real es que '10' es texto, no un número." }
+                ]
+            }
+        ];
+
+        function updateUI() {
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('concepts').textContent = `${gameState.conceptsLearned.size}/5`;
+            document.getElementById('progress').style.width = `${(gameState.conceptsLearned.size / 5) * 100}%`;
+        }
+
+        function renderChallenge(challenge) {
+            gameState.currentChallenge = challenge;
+            
+            const badges = Array.from(gameState.conceptsLearned).map(concept => 
+                `<span class="concept-badge">✓ ${concept}</span>`
+            ).join('');
+
+            const content = `
+                <div class="story-text">
+                    ${challenge.story}
+                </div>
+                
+                <div class="code-block">
+${challenge.codeExample}
+                </div>
+
+                <div class="challenge">
+                    <h3>🎯 Desafío: ${challenge.concept}</h3>
+                    <p>${challenge.challengeText}</p>
+                </div>
+
+                <div class="options" id="options">
+                    ${challenge.options.map((option, index) => `
+                        <button class="option-btn" onclick="checkAnswer(${index})">
+                            ${option.text}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div id="feedback"></div>
+
+                ${badges ? `<div style="margin-top: 30px;"><strong>Conceptos aprendidos:</strong><br>${badges}</div>` : ''}
+            `;
+
+            document.getElementById('game-content').innerHTML = content;
+        }
+
+        function checkAnswer(optionIndex) {
+            const challenge = gameState.currentChallenge;
+            const selectedOption = challenge.options[optionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedbackDiv = document.getElementById('feedback');
+
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === optionIndex) {
+                    btn.classList.add(selectedOption.correct ? 'correct' : 'incorrect');
+                }
+            });
+
+            if (selectedOption.correct) {
+                gameState.score += 100;
+                gameState.conceptsLearned.add(challenge.concept);
+                feedbackDiv.innerHTML = `
+                    <div class="feedback success">
+                        <strong>¡Correcto! 🎉</strong>
+                        <p>${selectedOption.explanation}</p>
+                        <button class="continue-btn" onclick="nextChallenge()">Continuar la aventura →</button>
+                    </div>
+                `;
+            } else {
+                feedbackDiv.innerHTML = `
+                    <div class="feedback error">
+                        <strong>No del todo... 🤔</strong>
+                        <p>${selectedOption.explanation}</p>
+                        <button class="continue-btn" onclick="retryChallenge()">Intentar de nuevo</button>
+                    </div>
+                `;
+            }
+
+            updateUI();
+        }
+
+        function retryChallenge() {
+            renderChallenge(gameState.currentChallenge);
+        }
+
+        function nextChallenge() {
+            gameState.level++;
+            
+            if (gameState.level >= challenges.length) {
+                showVictory();
+            } else {
+                renderChallenge(challenges[gameState.level]);
+            }
+            
+            updateUI();
+        }
+
+        function showVictory() {
+            const content = `
+                <div class="victory">
+                    <div class="trophy">🏆</div>
+                    <h2>¡Misión Cumplida!</h2>
+                    <p style="font-size: 1.2em; margin: 20px 0;">
+                        Has completado Code Quest y ayudado a Don Código a salvar su panadería.
+                    </p>
+                    <div style="margin: 30px 0;">
+                        <h3 style="color: #667eea; margin-bottom: 15px;">Conceptos Dominados:</h3>
+                        ${Array.from(gameState.conceptsLearned).map(concept => 
+                            `<span class="concept-badge">✓ ${concept}</span>`
+                        ).join('')}
+                    </div>
+                    <p style="font-size: 1.1em; margin: 20px 0;">
+                        <strong>Puntuación Final: ${gameState.score} puntos</strong>
+                    </p>
+                    <p style="color: #666; margin: 20px 0;">
+                        Estos conceptos son la base de la programación. ¡Sigue practicando y crea cosas increíbles!
+                    </p>
+                    <button class="restart-btn" onclick="restartGame()">🔄 Jugar de Nuevo</button>
+                </div>
+            `;
+
+            document.getElementById('game-content').innerHTML = content;
+        }
+
+        function restartGame() {
+            gameState.level = 0;
+            gameState.score = 0;
+            gameState.conceptsLearned.clear();
+            gameState.currentChallenge = null;
+            updateUI();
+            renderChallenge(challenges[0]);
+        }
+
+        // Iniciar el juego
+        renderChallenge(challenges[0]);
+        updateUI();
+
+        // Registrar Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado exitosamente:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Error al registrar Service Worker:', error);
+                    });
+            });
+        }
+
+        // Detectar si la app se puede instalar
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Mostrar mensaje de instalación
+            const installBanner = document.createElement('div');
+            installBanner.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                animation: slideUp 0.5s ease;
+            `;
+            
+            installBanner.innerHTML = `
+                <span>📱 ¡Instala la app!</span>
+                <button id="installBtn" style="
+                    background: white;
+                    color: #059669;
+                    border: none;
+                    padding: 8px 20px;
+                    border-radius: 8px;
+                    font-weight: bold;
+                    cursor: pointer;
+                ">Instalar</button>
+                <button id="dismissBtn" style="
+                    background: transparent;
+                    color: white;
+                    border: 1px solid white;
+                    padding: 8px 15px;
+                    border-radius: 8px;
+                    cursor: pointer;
+                ">Ahora no</button>
+            `;
+            
+            document.body.appendChild(installBanner);
+            
+            document.getElementById('installBtn').addEventListener('click', async () => {
+                installBanner.remove();
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`Usuario ${outcome === 'accepted' ? 'aceptó' : 'rechazó'} la instalación`);
+                deferredPrompt = null;
+            });
+            
+            document.getElementById('dismissBtn').addEventListener('click', () => {
+                installBanner.remove();
+            });
+        });
+    </script>
+</body>
+</html>
